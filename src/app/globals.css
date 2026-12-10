@@ -1,0 +1,240 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --brand-green: #06fe24;
+    --brand-black: #030303;
+    --brand-lavender: #d4d6f5;
+    --brand-white: #f8f9ff;
+    --brand-gray: #6b6c80;
+    --brand-deep-green: #0a8f1c;
+    --header-height: 88px;
+  }
+
+  * {
+    @apply border-brand-black/[0.08];
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-height) + 24px);
+    -webkit-text-size-adjust: 100%;
+    /* Guards against any stray wide element producing a page-level scrollbar. */
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-brand-white font-sans text-brand-black antialiased;
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    @apply font-display font-semibold;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    @apply bg-brand-green text-brand-black;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-black);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* Keyboard focus on dark surfaces needs a light ring. */
+  .on-dark :focus-visible {
+    outline-color: var(--brand-green);
+  }
+
+  input,
+  textarea,
+  select {
+    @apply font-sans;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-brand-gray/70;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-shell px-5 sm:px-8 lg:px-10;
+  }
+
+  .section {
+    @apply py-20 sm:py-24 lg:py-32;
+  }
+
+  .hairline {
+    box-shadow: inset 0 0 0 1px rgba(3, 3, 3, 0.08);
+  }
+
+  .glass {
+    background: rgba(248, 249, 255, 0.72);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 font-mono text-[0.72rem] font-medium uppercase tracking-[0.18em];
+  }
+
+  .link-underline {
+    @apply relative inline-flex items-center gap-1.5 font-semibold text-brand-black;
+  }
+
+  .link-underline::after {
+    content: "";
+    @apply absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-100 bg-brand-black/30 transition-transform duration-300 ease-brand;
+  }
+
+  .link-underline:hover::after {
+    @apply scale-x-0;
+  }
+
+  .field {
+    @apply w-full rounded-2xl border border-brand-black/10 bg-white px-4 py-3.5 text-[0.95rem] text-brand-black outline-none transition-colors duration-200 placeholder:text-brand-gray/60 focus:border-brand-black/40 focus:ring-4 focus:ring-brand-green/25;
+  }
+
+  .field-error {
+    @apply border-red-500/60 focus:border-red-500 focus:ring-red-500/15;
+  }
+}
+
+@layer utilities {
+  /* CSS-only entrance used by the hero, where waiting for hydration would delay LCP. */
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .anim-rise {
+    animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anim-rise {
+      animation: none;
+    }
+  }
+
+  /* Scroll reveal — hidden only when JS is confirmed (html.js set before paint). */
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translate3d(var(--reveal-x, 0px), var(--reveal-y, 22px), 0);
+    transition:
+      opacity var(--reveal-duration, 0.7s) cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s),
+      transform var(--reveal-duration, 0.7s) cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s);
+  }
+
+  html.js [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html.js [data-reveal],
+    html.js [data-reveal].is-revealed {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  .text-shadow-glow {
+    text-shadow: 0 0 42px rgba(6, 254, 36, 0.45);
+  }
+
+  /* Touch/keyboard-friendly horizontal rails without a native scrollbar. */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    height: 0;
+  }
+
+  .mask-fade-x {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+  }
+
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+
+  .noise-overlay {
+    position: relative;
+  }
+
+  .noise-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, rgba(3, 3, 3, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(3, 3, 3, 0.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .balance {
+    text-wrap: balance;
+  }
+
+  .pretty {
+    text-wrap: pretty;
+  }
+
+  .clip-slant {
+    clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%);
+  }
+}
